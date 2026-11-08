@@ -38,7 +38,6 @@ App code is the source: `lib/core/theme/app_colors.dart` and the shared widgets 
 - Dark mode: the app has none. Not drafted.
 - Headline size: the app uses `Theme.of(context).textTheme.headlineSmall` (`sign_in_screen.dart:83`, `splash_screen.dart:21`) and sets no size, so no heading token exists.
 - Shadow: no shadow in code. Not drafted.
-- Bottom bar: `main_shell_screen.dart:13-26` uses Material `NavigationBar` with default theme. The Home wireframe styles it with `AppColors` (paper background, `--ink-tint` indicator, outlined icons), which needs a `NavigationBarTheme`; the app has no theme yet.
 - Home tints are derived from `AppColors` in `tokens.css` (`--sand-tint`, `--teal-tint`, `--ink-tint`). In Flutter, build them with `Color.alphaBlend(<color>.withValues(alpha: <percent>), AppColors.paper)` using the same percentages (`paperLine` 50%, `teal` 14%, `ink` 8%); do not add new colors to `AppColors`.
 - Primary button, outline button and text field exist only as auth widgets (`Auth*` names) or inline in `sign_in_screen.dart`; no shared version outside auth.
 - `profile_screen.dart:32` uses a default `ElevatedButton`, not the auth primary button style.
@@ -51,8 +50,8 @@ App code is the source: `lib/core/theme/app_colors.dart` and the shared widgets 
 | 3 | Splash wordmark: `headlineSmall` (`splash_screen.dart:21`) | Resolved: 24px in `auth-flow/style.css` (same assumption as row 2) |
 | 4 | Colors: `app_colors.dart:6-12` only | `auth-flow/style.css:9` adds `--highlighter-soft` |
 | 5 | Error message: default `SnackBar` (`sign_in_screen.dart:60-61`) | Resolved: `.toast` in `auth-flow/style.css` now imitates the default Material `SnackBar` (dark bar `#322F35`, text `#F5EFF7`, full width at the bottom). These two values are an assumption of Material 3 defaults, not `AppColors`; they are mock-only |
-| 6 | Bottom bar: default `NavigationBar` (`main_shell_screen.dart:13-26`) | `course-browsing/style.css:234-254` styled with `AppColors` |
-| 7 | No chip, card, search bar or bottom sheet widget in `lib/` | `course-browsing/style.css:9,50,76,83,161` |
+| 6 | Bottom bar: `NavigationBar` styled inline with `AppColors` in `main_shell_screen.dart` (paper background, top `paperLine` border, `ink` 8% indicator, outlined icons) | Resolved: matches `course-browsing/style.css` `.tabbar` |
+| 7 | Search bar, chips, course card and level bottom sheet (`lib/features/home/presentation/widgets/`) now follow the Home wireframe | Resolved: `course-browsing/style.css` |
 | 8 | Colors `app_colors.dart:6-12` only | Resolved: `course-browsing/style.css` now uses `--sand-tint`, `--teal-tint`, `--ink-tint` derived from `AppColors`. Mock-only values remain for the fake keyboard and sheet dim (`style.css:160,202-221`) |
 
 ## Decision log

@@ -36,3 +36,7 @@
     - Add subfix UseCase for Class
 3. Data
     - Add subfix Model for DTO classes (e.g. UserModel)
+
+## Work split (learning project)
+- UI and style: Claude builds them from the wireframes. Widgets live in `presentation/widgets/`, take data and callbacks through the constructor, and never read a provider.
+- Riverpod, state, controllers, routing and screen logic (filter, search, paging, error handling): I write them myself. Claude only explains or reviews unless I ask for code.

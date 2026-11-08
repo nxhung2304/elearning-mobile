@@ -12,6 +12,8 @@ Dữ liệu mẫu cho test: các response trong [specs/api/courses.md](../../api
 
 ### Model và dữ liệu
 - [ ] Parse khoá học mẫu: `price` là chuỗi `"99.99"`, `level` là tên `"beginner"`.
+  - Kết quả 2026-11-14: FAIL khi chạy app thật (code chưa commit, trên 6c18e66). `Course.price` khai báo `num` nên `json['price'] as num` lỗi với chuỗi `"99.99"` (`course.g.dart:14`).
+  - Đã sửa 2026-11-14: thêm `@JsonKey(fromJson: double.parse)` cho `price` (`course.dart:13`), code sinh ra thành `double.parse(json['price'] as String)`. Chưa commit, chưa chạy lại trên app.
 - [ ] `teacher.name` là `null` không làm lỗi parse.
 - [ ] Giá `"0.0"` hiển thị "Free"; `"99.99"` hiển thị đúng giá.
 - [ ] Đổi cấp độ tên sang số để lọc: beginner 0, intermediate 1, advanced 2.
@@ -58,7 +60,8 @@ Dữ liệu mẫu cho test: các response trong [specs/api/courses.md](../../api
 - [ ] Gọi API thật với token thật: danh sách khớp dữ liệu backend.
 - [ ] Chọn danh mục cha: hiện cả khoá học của danh mục con (mẫu: danh mục 1 gồm khoá ở danh mục 3).
 - [ ] Token hết hạn giữa chừng: tự làm mới token và tải tiếp, không văng ra màn đăng nhập.
-- [ ] Kiểm chứng `q[level_eq]` với tên (ví dụ `advanced`): backend ghi là bị coi như 0, chưa kiểm chứng.
+- [x] Kiểm chứng `q[level_eq]` với tên (ví dụ `advanced`): backend ghi là bị coi như 0, chưa kiểm chứng.
+  - Kết quả 2026-11-14: gửi tên (`beginner`, `intermediate`) hoặc nhãn tiếng Việt → `422 invalid_params`, không bị coi như 0 (curl tới server dev). `q[level_eq]=` rỗng không bị 422. Màn Home đã đổi sang gửi số qua `CourseLevel.apiValue`, chưa commit, chưa test lại trên app.
 - [ ] Kiểm chứng `q[level_eq]=9`: spec backend mâu thuẫn (Notes: không lỗi; mẫu: 422).
 - [ ] Cử chỉ kéo làm mới và cuộn vô hạn có mượt trên máy thật, kích hoạt đúng lúc gần cuối danh sách.
 - [ ] Bàn phím mở: bố cục không vỡ, thanh tab ẩn đúng.

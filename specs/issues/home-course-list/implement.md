@@ -34,5 +34,5 @@
 ## Risks
 - `ApiClient` map lỗi 400/500 thành `NetworkException` → UI không phân biệt được lỗi. Lỗi 401 và 422 của API mới vẫn được xử lý
 - `price` là string: bỏ qua parse hoặc parse sai sẽ hiện sai giá; `"0.0"` phải hiện Free
-- Gửi tên level thay vì số: backend ghi nhận bị coi là `0` mà không báo lỗi (chưa kiểm chứng) → luôn gửi số
+- Gửi tên level thay vì số: backend trả `422 invalid_params` (đã kiểm chứng 2026-11-14) → luôn gửi số
 - `teacher.name` null → card cần xử lý trường hợp thiếu tên

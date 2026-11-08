@@ -34,6 +34,7 @@ Vẽ một lần ở Home, các màn sau dùng lại:
 - Khối trạng thái trống / lỗi (biểu tượng, tiêu đề, mô tả, nút)
 - Thanh tab dưới (`NavigationBar`)
 - Lớp phủ đang tải (đã có trong app: `lib/shared/widgets/loading/loading_overlay.dart`)
+- Khối skeleton khi đang tải (đã có trong app: `lib/shared/widgets/loading/skeleton_box.dart`; card khoá học dạng skeleton: `lib/features/home/presentation/widgets/course_list_item_skeleton.dart`)
 
 ## Quy trình mỗi màn
 1. Đọc API và story liên quan.
