@@ -36,3 +36,12 @@
     - Add subfix UseCase for Class
 3. Data
     - Add subfix Model for DTO classes (e.g. UserModel)
+
+## Tests
+- Mirror lib/ under test/. Shared fakes and captured API samples live in test/features/<feature>/support/.
+- Every feature needs unit tests for its data source and controller, built from real response samples in specs/api/.
+- Screens with several states get widget tests. The app has one smoke test (test/app/app_smoke_test.dart) covering sign-in and Home.
+
+## Work split (learning project)
+- UI and style: Claude builds them from the wireframes. Widgets live in `presentation/widgets/`, take data and callbacks through the constructor, and never read a provider.
+- Riverpod, state, controllers, routing and screen logic (filter, search, paging, error handling): I write them myself. Claude only explains or reviews unless I ask for code.

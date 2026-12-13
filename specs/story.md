@@ -16,7 +16,7 @@
 - [x] Reset password
 
 ## 3. Course browsing
-- [ ] Home / Course list (filter: category, level, search)
+- [x] Home / Course list (filter: category, level, search)
 - [ ] Course detail (sections + lessons, nút Enroll)
 
 ## 4. Lesson
