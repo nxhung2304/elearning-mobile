@@ -46,14 +46,22 @@ class _LogoMark extends StatelessWidget {
         children: [
           ClipPath(
             clipper: _BookmarkClipper(),
-            child: Container(width: _width, height: _height, color: AppColors.paper),
+            child: Container(
+              width: _width,
+              height: _height,
+              color: AppColors.paper,
+            ),
           ),
           Positioned(
             right: -6,
             top: _height * 0.35,
             child: Transform.rotate(
               angle: 8 * pi / 180,
-              child: Container(width: 22, height: 22, color: AppColors.highlighter),
+              child: Container(
+                width: 22,
+                height: 22,
+                color: AppColors.highlighter,
+              ),
             ),
           ),
         ],

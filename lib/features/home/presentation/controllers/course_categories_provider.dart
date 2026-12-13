@@ -11,7 +11,8 @@ Future<List<CourseCategory>> courseCategories(Ref ref) async {
   final result = await repository.getCategories();
 
   return switch (result) {
-    Ok(value: final categories) => categories,
+    Ok(value: final categories) =>
+      categories.where((category) => category.parentId == null).toList(),
     Error(error: final e) => throw e,
   };
 }

@@ -1,8 +1,8 @@
 import 'package:elearning_mobile/core/result.dart';
-import 'package:elearning_mobile/features/home/data/models/course.dart';
 import 'package:elearning_mobile/features/home/data/models/course_category.dart';
 import 'package:elearning_mobile/features/home/data/repositories/course_repository_impl.dart';
 import 'package:elearning_mobile/features/home/domain/models/course_level.dart';
+import 'package:elearning_mobile/features/home/presentation/controllers/course_list_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'courses_controller.g.dart';
@@ -12,92 +12,34 @@ class CoursesController extends _$CoursesController {
   CourseCategory? _category;
   CourseLevel? _level;
   String? _title;
+  int _page = 1;
+  int _latestRequestId = 0;
 
   @override
-  Future<List<Course>> build() async {
-    final repository = ref.watch(courseRepositoryProvider);
-    final result = await repository.getCourses();
-
-    switch (result) {
-      case Ok(value: final courses):
-        return courses;
-      case Error(error: final e):
-        throw e;
-    }
+  Future<CourseListState> build() async {
+    return _fetchFirstPage();
   }
 
-  Future<List<Course>> filterCoursesByTitle(String title) async {
-    state = const AsyncLoading();
-
+  Future<void> filterCoursesByTitle(String title) async {
     _title = title;
 
-    final repository = ref.watch(courseRepositoryProvider);
-    final result = await repository.getCourses(title: title, category: _category, level: _level);
-
-    switch (result) {
-      case Ok(value: final courses):
-        state = AsyncData(courses);
-        return courses;
-      case Error(error: final e):
-        state = AsyncError(e, StackTrace.current);
-        return [];
-    }
+    await _reloadFirstPage();
   }
 
-  Future<List<Course>> filterCoursesByLevel(CourseLevel? level) async {
-    state = const AsyncLoading();
-
+  Future<void> filterCoursesByLevel(CourseLevel? level) async {
     _level = level;
 
-    final repository = ref.watch(courseRepositoryProvider);
-    final result = await repository.getCourses(level: level, title: _title, category: _category);
-
-    switch (result) {
-      case Ok(value: final courses):
-        state = AsyncData(courses);
-        return courses;
-      case Error(error: final e):
-        state = AsyncError(e, StackTrace.current);
-        return [];
-    }
+    await _reloadFirstPage();
   }
 
-  Future<List<Course>> filterCoursesByCategory(CourseCategory? category) async {
-    state = const AsyncLoading();
-
+  Future<void> filterCoursesByCategory(CourseCategory? category) async {
     _category = category;
 
-    final repository = ref.watch(courseRepositoryProvider);
-    final result = await repository.getCourses(category: category, title: _title, level: _level);
-
-    switch (result) {
-      case Ok(value: final courses):
-        state = AsyncData(courses);
-        return courses;
-      case Error(error: final e):
-        state = AsyncError(e, StackTrace.current);
-        return [];
-    }
+    await _reloadFirstPage();
   }
 
-  Future<List<Course>> retry() async {
-    state = const AsyncLoading();
-
-    final repository = ref.watch(courseRepositoryProvider);
-    final result = await repository.getCourses(
-      title: _title,
-      category: _category,
-      level: _level,
-    );
-
-    switch (result) {
-      case Ok(value: final courses):
-        state = AsyncData(courses);
-        return courses;
-      case Error(error: final e):
-        state = AsyncError(e, StackTrace.current);
-        return [];
-    }
+  Future<void> retry() async {
+    await _reloadFirstPage();
   }
 
   Future<void> resetFilters() async {
@@ -105,18 +47,103 @@ class CoursesController extends _$CoursesController {
     _category = null;
     _level = null;
 
-    state = const AsyncLoading();
+    await _reloadFirstPage();
+  }
 
-    final repository = ref.watch(courseRepositoryProvider);
-    final result = await repository.getCourses();
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null || current.isLoadingMore || !current.hasNextPage) {
+      return;
+    }
+    state = AsyncData(
+      current.copyWith(isLoadingMore: false, hasLoadMoreError: false),
+    );
+
+    state = AsyncData(current.copyWith(isLoadingMore: true));
+
+    final requestId = _latestRequestId;
+    final repository = ref.read(courseRepositoryProvider);
+    final result = await repository.getCourses(
+      title: _title,
+      category: _category,
+      level: _level,
+      page: _page + 1,
+    );
+    if (requestId != _latestRequestId) return;
 
     switch (result) {
-      case Ok(value: final courses):
-        state = AsyncData(courses);
-        break;
+      case Ok(value: final pagedResult):
+        _page += 1;
+        state = AsyncData(
+          CourseListState(
+            courses: [...current.courses, ...pagedResult.items],
+            isLoadingMore: false,
+            hasNextPage: pagedResult.meta.page < pagedResult.meta.totalPages,
+            hasLoadMoreError: false,
+            hasRefreshError: false,
+          ),
+        );
+      case Error():
+        state = AsyncData(
+          current.copyWith(isLoadingMore: false, hasLoadMoreError: true),
+        );
+    }
+  }
+
+  Future<void> _reloadFirstPage() async {
+    final requestId = ++_latestRequestId;
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(_fetchFirstPage);
+    if (requestId != _latestRequestId) return;
+    state = result;
+  }
+
+  Future<CourseListState> _fetchFirstPage() async {
+    _page = 1;
+
+    final repository = ref.read(courseRepositoryProvider);
+    final result = await repository.getCourses(
+      title: _title,
+      category: _category,
+      level: _level,
+      page: _page,
+    );
+
+    switch (result) {
+      case Ok(value: final pagedResult):
+        return CourseListState(
+          courses: pagedResult.items,
+          isLoadingMore: false,
+          hasNextPage: pagedResult.meta.page < pagedResult.meta.totalPages,
+          hasLoadMoreError: false,
+          hasRefreshError: false,
+        );
       case Error(error: final e):
-        state = AsyncError(e, StackTrace.current);
-        break;
+        throw e;
+    }
+  }
+
+  Future<void> onRefresh() async {
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData(current.copyWith(hasRefreshError: false));
+    }
+
+    final requestId = ++_latestRequestId;
+
+    try {
+      final newState = await _fetchFirstPage();
+      if (requestId != _latestRequestId) return;
+      state = AsyncData(newState);
+    } catch (e, stackTrace) {
+      if (requestId != _latestRequestId) return;
+      if (current != null) {
+        state = AsyncData(
+          current.copyWith(isLoadingMore: false, hasRefreshError: true),
+        );
+      } else {
+        state = AsyncError(e, stackTrace);
+      }
     }
   }
 }

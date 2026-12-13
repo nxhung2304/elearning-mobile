@@ -1,3 +1,4 @@
+import 'package:elearning_mobile/core/network/models/paged_result.dart';
 import 'package:elearning_mobile/core/result.dart';
 import 'package:elearning_mobile/features/home/data/data_sources/course_remote_data_source.dart';
 import 'package:elearning_mobile/features/home/data/models/course_category.dart';
@@ -30,15 +31,17 @@ class CourseRepositoryImpl implements CourseRepository {
   }
 
   @override
-  Future<Result<List<Course>>> getCourses({
+  Future<Result<PagedResult<Course>>> getCourses({
     String? title,
     CourseCategory? category,
     CourseLevel? level,
+    int page = 1,
   }) async {
     final result = await _remoteDataSource.getCourses(
       title: title,
       category: category,
       level: level,
+      page: page,
     );
     switch (result) {
       case Ok(value: final courses):

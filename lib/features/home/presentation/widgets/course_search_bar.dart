@@ -1,8 +1,9 @@
+import 'package:elearning_mobile/core/debouncer.dart';
 import 'package:elearning_mobile/core/theme/app_colors.dart';
 import 'package:elearning_mobile/core/theme/app_decorations.dart';
 import 'package:flutter/material.dart';
 
-class CourseSearchBar extends StatelessWidget {
+class CourseSearchBar extends StatefulWidget {
   final TextEditingController controller;
 
   const CourseSearchBar({
@@ -17,22 +18,46 @@ class CourseSearchBar extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   @override
+  State<CourseSearchBar> createState() => _CourseSearchBarState();
+}
+
+class _CourseSearchBarState extends State<CourseSearchBar> {
+  late final Debouncer _debouncer;
+
+  @override
+  initState() {
+    super.initState();
+    _debouncer = Debouncer();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<TextEditingValue>(
-      valueListenable: controller,
+      valueListenable: widget.controller,
       builder: (context, value, child) =>
           _buildTextField(hasText: value.text.isNotEmpty),
     );
   }
 
+  @override
+  void dispose() {
+    _debouncer.cancel();
+    super.dispose();
+  }
+
   Widget _buildTextField({required bool hasText}) {
     return TextField(
-      onChanged: onChanged,
+      onChanged: (value) {
+        _debouncer.run(() {
+          widget.onChanged?.call(value);
+        });
+      },
       onSubmitted: (value) {
-        onSubmitted?.call(value);
+        _debouncer.cancel();
+        widget.onSubmitted?.call(value);
       },
       textInputAction: TextInputAction.search,
-      controller: controller,
+      controller: widget.controller,
       style: const TextStyle(fontSize: 15, color: AppColors.ink),
       decoration: InputDecoration(
         hintText: 'Tìm khoá học',
@@ -60,8 +85,9 @@ class CourseSearchBar extends StatelessWidget {
   Widget _buildClearButton() {
     return TextButton(
       onPressed: () {
-        controller.clear();
-        onCleared?.call();
+        _debouncer.cancel();
+        widget.controller.clear();
+        widget.onCleared?.call();
       },
       style: TextButton.styleFrom(
         foregroundColor: AppColors.ink,

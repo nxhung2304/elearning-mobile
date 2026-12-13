@@ -1,86 +1,82 @@
 import 'package:elearning_mobile/core/theme/app_colors.dart';
 import 'package:elearning_mobile/core/theme/app_decorations.dart';
 import 'package:elearning_mobile/features/home/data/models/course_category.dart';
+import 'package:elearning_mobile/features/home/domain/models/course_level.dart';
 import 'package:flutter/material.dart';
 
 class CourseFilterChips extends StatelessWidget {
   const CourseFilterChips({
     super.key,
-    required this.categories,
+    required this.selectedLevel,
     required this.selectedCategory,
-    required this.onCategorySelected,
     required this.onLevelPressed,
+    required this.onCategoryPressed,
   });
 
-  final List<CourseCategory> categories;
-  final CourseCategory selectedCategory;
-  final ValueChanged<CourseCategory> onCategorySelected;
+  final CourseLevel? selectedLevel;
+  final CourseCategory? selectedCategory;
   final VoidCallback onLevelPressed;
+  final VoidCallback onCategoryPressed;
+
+  static const levelLabel = 'Cấp độ';
+  static const categoryLabel = 'Danh mục';
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(border: AppDecorations.bottomDivider),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        child: Row(
-          children: [
-            ActionChip(
-              onPressed: onLevelPressed,
-              label: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('Cấp độ'),
-                  SizedBox(width: 4),
-                  Icon(Icons.arrow_drop_down, size: 20, color: AppColors.ink),
-                ],
-              ),
-              labelStyle: _labelStyle(isSelected: false),
-              backgroundColor: AppColors.paper,
-              shape: _shape(isSelected: false),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Row(
+        children: [
+          _buildMenuChip(
+            label: selectedLevel?.label ?? levelLabel,
+            isSelected: selectedLevel != null,
+            onPressed: onLevelPressed,
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: _buildMenuChip(
+              label: selectedCategory?.name ?? categoryLabel,
+              isSelected: selectedCategory != null,
+              onPressed: onCategoryPressed,
             ),
-            Container(
-              width: 1,
-              height: 20,
-              margin: const EdgeInsets.symmetric(horizontal: 8),
-              color: AppColors.paperLine,
-            ),
-            ...categories.map((category) {
-              final isSelected = selectedCategory.name == category.name;
-
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(category.name),
-                  selected: isSelected,
-                  showCheckmark: false,
-                  labelStyle: _labelStyle(isSelected: isSelected),
-                  backgroundColor: AppColors.paper,
-                  selectedColor: AppColors.ink,
-                  shape: _shape(isSelected: isSelected),
-                  onSelected: (_) => onCategorySelected(category),
-                ),
-              );
-            }),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  TextStyle _labelStyle({required bool isSelected}) {
-    return TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w500,
-      color: isSelected ? AppColors.paper : AppColors.ink,
-    );
-  }
+  Widget _buildMenuChip({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onPressed,
+  }) {
+    final contentColor = isSelected ? AppColors.paper : AppColors.ink;
 
-  OutlinedBorder _shape({required bool isSelected}) {
-    return RoundedRectangleBorder(
-      borderRadius: AppDecorations.borderRadius,
-      side: BorderSide(color: isSelected ? AppColors.ink : AppColors.paperLine),
+    return ActionChip(
+      onPressed: onPressed,
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+          const SizedBox(width: 4),
+          Icon(Icons.arrow_drop_down, size: 20, color: contentColor),
+        ],
+      ),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: contentColor,
+      ),
+      backgroundColor: isSelected ? AppColors.ink : AppColors.paper,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppDecorations.borderRadius,
+        side: BorderSide(
+          color: isSelected ? AppColors.ink : AppColors.paperLine,
+        ),
+      ),
     );
   }
 }

@@ -1,7 +1,10 @@
 import 'dart:io';
 
+import 'package:elearning_mobile/app/logger/app_logger.dart';
 import 'package:elearning_mobile/core/exceptions/app_exception.dart';
 import 'package:elearning_mobile/core/network/api_client.dart';
+import 'package:elearning_mobile/core/network/models/paged_result.dart';
+import 'package:elearning_mobile/core/network/models/pagination_meta_model.dart';
 import 'package:elearning_mobile/core/result.dart';
 import 'package:elearning_mobile/features/home/data/models/course_category.dart';
 import 'package:elearning_mobile/features/home/data/models/course.dart';
@@ -42,10 +45,11 @@ class CourseRemoteDataSource {
     }
   }
 
-  Future<Result<List<Course>>> getCourses({
+  Future<Result<PagedResult<Course>>> getCourses({
     String? title,
     CourseCategory? category,
     CourseLevel? level,
+    int page = 1,
   }) async {
     try {
       final response = await _apiClient.get(
@@ -54,16 +58,21 @@ class CourseRemoteDataSource {
           'q[title_i_cont]': ?title,
           'q[category_id_eq]': ?category?.id,
           'q[level_eq]': ?level?.apiValue,
+          'page': page,
         },
       );
+      AppLogger.info('Request URL: ${response.requestOptions.uri}');
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data['data'];
+        final Map<String, dynamic> meta = response.data['meta'];
+        PaginationMetaModel paginationMeta = PaginationMetaModel.fromJson(meta);
         final courses = data
             .map((categoryJson) => Course.fromJson(categoryJson))
             .toList();
+        final pagedResult = PagedResult(items: courses, meta: paginationMeta);
 
-        return Result.ok(courses);
+        return Result.ok(pagedResult);
       } else {
         return Result.error(HttpException('Invalid response'));
       }

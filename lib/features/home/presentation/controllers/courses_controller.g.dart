@@ -13,7 +13,7 @@ part of 'courses_controller.dart';
 final coursesControllerProvider = CoursesControllerProvider._();
 
 final class CoursesControllerProvider
-    extends $AsyncNotifierProvider<CoursesController, List<Course>> {
+    extends $AsyncNotifierProvider<CoursesController, CourseListState> {
   CoursesControllerProvider._()
     : super(
         from: null,
@@ -33,19 +33,19 @@ final class CoursesControllerProvider
   CoursesController create() => CoursesController();
 }
 
-String _$coursesControllerHash() => r'0fd4348ac721ba25e9746a4ab654395ac2f8e656';
+String _$coursesControllerHash() => r'e8601eb9ec76e9231c772b0bd29d3d959d2cc0c0';
 
-abstract class _$CoursesController extends $AsyncNotifier<List<Course>> {
-  FutureOr<List<Course>> build();
+abstract class _$CoursesController extends $AsyncNotifier<CourseListState> {
+  FutureOr<CourseListState> build();
   @$mustCallSuper
   @override
   void runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<List<Course>>, List<Course>>;
+    final ref = this.ref as $Ref<AsyncValue<CourseListState>, CourseListState>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<Course>>, List<Course>>,
-              AsyncValue<List<Course>>,
+              AnyNotifier<AsyncValue<CourseListState>, CourseListState>,
+              AsyncValue<CourseListState>,
               Object?,
               Object?
             >;

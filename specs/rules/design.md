@@ -51,7 +51,7 @@ App code is the source: `lib/core/theme/app_colors.dart` and the shared widgets 
 | 4 | Colors: `app_colors.dart:6-12` only | `auth-flow/style.css:9` adds `--highlighter-soft` |
 | 5 | Error message: default `SnackBar` (`sign_in_screen.dart:60-61`) | Resolved: `.toast` in `auth-flow/style.css` now imitates the default Material `SnackBar` (dark bar `#322F35`, text `#F5EFF7`, full width at the bottom). These two values are an assumption of Material 3 defaults, not `AppColors`; they are mock-only |
 | 6 | Bottom bar: `NavigationBar` styled inline with `AppColors` in `main_shell_screen.dart` (paper background, top `paperLine` border, `ink` 8% indicator, outlined icons) | Resolved: matches `course-browsing/style.css` `.tabbar` |
-| 7 | Search bar, chips, course card and level bottom sheet (`lib/features/home/presentation/widgets/`) now follow the Home wireframe | Resolved: `course-browsing/style.css` |
+| 7 | Search bar, filter menu chips (Cấp độ, Danh mục), course card, level and category bottom sheets (`lib/features/home/presentation/widgets/`) now follow the Home wireframe | Resolved: `course-browsing/style.css` |
 | 8 | Colors `app_colors.dart:6-12` only | Resolved: `course-browsing/style.css` now uses `--sand-tint`, `--teal-tint`, `--ink-tint` derived from `AppColors`. Mock-only values remain for the fake keyboard and sheet dim (`style.css:160,202-221`) |
 
 ## Decision log

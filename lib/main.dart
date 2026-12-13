@@ -14,5 +14,11 @@ Future<void> main() async {
     AppLogger.error(error, stack);
     return true;
   };
-  runApp(ProviderScope(observers: [AppProviderObserver()], child: const App()));
+  runApp(
+    ProviderScope(
+      retry: (_, _) => null,
+      observers: [AppProviderObserver()],
+      child: const App(),
+    ),
+  );
 }
